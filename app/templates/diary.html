@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Дневник — HealthNavigator{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-journal text-primary"></i> Дневник самочувствия</h1>
+        <p class="text-muted">Записывайте настроение, симптомы и заметки.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5><i class="bi bi-pencil"></i> Новая запись</h5>
+            <form id="diary-form">
+                <div class="mb-2">
+                    <select name="mood" class="form-select" required>
+                        <option value="excellent">Отлично</option>
+                        <option value="good">Хорошо</option>
+                        <option value="neutral" selected>Нейтрально</option>
+                        <option value="bad">Плохо</option>
+                        <option value="terrible">Ужасно</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <input type="text" name="symptoms" class="form-control" placeholder="Симптомы">
+                </div>
+                <div class="mb-2">
+                    <textarea name="notes" class="form-control" rows="3" placeholder="Заметки..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Сохранить</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-3">
+            <h5><i class="bi bi-clock-history"></i> История записей</h5>
+            {% if entries %}
+            <div class="list-group">
+                {% for e in entries %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span class="mood-badge mood-{{ e.mood }}">{{ e.mood }}</span>
+                        <small class="text-muted">{{ e.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                    </div>
+                    {% if e.symptoms %}<p class="mb-1"><strong>Симптомы:</strong> {{ e.symptoms }}</p>{% endif %}
+                    {% if e.notes %}<p class="mb-0">{{ e.notes }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Нет записей</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('diary-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const body = {
+        mood: form.mood.value,
+        symptoms: form.symptoms.value || null,
+        notes: form.notes.value || null,
+    };
+    const res = await fetch('/api/diary/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+    if (res.ok) location.reload();
+    else alert('Ошибка');
+});
+</script>
+{% endblock %}
